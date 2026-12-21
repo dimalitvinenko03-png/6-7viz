@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 3.2. Heatmap</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.18.0/plotly.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 3.2. Heatmap</h1>
+    <div id="heatmap" style="width: 800px; height: 520px;"></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const labels = ['Температура', 'Вологість', 'Тиск', 'Швидкість вітру'];
+    const matrix = [
+      [ 1.0, -0.7,  0.3,  0.1],
+      [-0.7,  1.0, -0.2, -0.4],
+      [ 0.3, -0.2,  1.0,  0.6],
+      [ 0.1, -0.4,  0.6,  1.0]
+    ];
+
+    const data = [{
+      type: 'heatmap',
+      x: labels, y: labels, z: matrix,
+      // синій - від'ємна кореляція, сірий - немає зв'язку, червоний - додатна
+      colorscale: [[0, '#257de0'], [0.5, '#f0f0f0'], [1, '#ec4647']],
+      zmin: -1, zmax: 1,
+      xgap: 2, ygap: 2,
+      text: matrix.map(row => row.map(v => v.toFixed(1).replace('.', ',').replace('-', '−'))),
+      texttemplate: '%{text}',
+      textfont: { size: 18 },
+      colorbar: { title: 'Кореляція', tickvals: [-1, -0.5, 0, 0.5, 1], ticktext: ['−1', '−0,5', '0', '0,5', '1'] },
+      hovertemplate: '%{y} / %{x}<br>Кореляція: %{text}<extra></extra>'
+    }];
+
+    const layout = {
+      title: 'Кореляційна матриця метеорологічних показників',
+      font: { family: 'Arial, sans-serif', size: 13 },
+      margin: { l: 150, r: 40, t: 70, b: 80 },
+      xaxis: { title: 'Показник', tickfont: { size: 14 } },
+      yaxis: { title: { text: 'Показник', standoff: 15 }, tickfont: { size: 14 }, autorange: 'reversed' }
+    };
+
+    Plotly.newPlot('heatmap', data, layout, { responsive: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 2.3. Анімовані бар чарти</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+    button { display: block; margin: 8px auto 0; padding: 10px 20px; border: 0; border-radius: 5px;
+             background: #1b64be; color: #fff; font-size: 15px; cursor: pointer; }
+    button:hover { background: #0f4a96; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 2.3. Анімовані бар чарти</h1>
+    <div id="bars"></div>
+    <button id="toggle">Показати кінцевий рейтинг</button>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const films = [
+      { name: 'Фільм А', start: 6.5, end: 8.2 },
+      { name: 'Фільм Б', start: 7.1, end: 7.8 },
+      { name: 'Фільм В', start: 5.9, end: 6.7 },
+      { name: 'Фільм Г', start: 8.3, end: 9.1 },
+      { name: 'Фільм Д', start: 4.2, end: 5.5 }
+    ];
+    const states = {
+      start: { title: 'початковий стан', button: 'Показати кінцевий рейтинг' },
+      end:   { title: 'кінцевий стан',   button: 'Повернути початковий рейтинг' }
+    };
+    let state = 'start';
+
+    const margin = { top: 50, right: 20, bottom: 50, left: 60 };
+    const width = 800 - margin.left - margin.right;
+    const height = 430 - margin.top - margin.bottom;
+    const format = value => value.toFixed(1).replace('.', ',');
+
+    const svg = d3.select('#bars').append('svg')
+      .attr('width', width + margin.left + margin.right)
+      .attr('height', height + margin.top + margin.bottom)
+      .append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+    const x = d3.scaleBand().domain(films.map(d => d.name)).range([0, width]).padding(0.4);
+    const y = d3.scaleLinear().domain([0, 10]).range([height, 0]);   // шкала однакова для обох станів
+
+    svg.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-width).tickFormat(''))
+      .call(g => g.select('.domain').remove())
+      .call(g => g.selectAll('line').attr('stroke', '#e5e5e5'));
+    svg.append('g').attr('transform', `translate(0,${height})`)
+      .call(d3.axisBottom(x).tickSizeOuter(0)).style('font-size', '14px');
+    svg.append('g').call(d3.axisLeft(y).ticks(5)).style('font-size', '13px');
+    svg.append('text').attr('transform', 'rotate(-90)').attr('x', -height / 2).attr('y', -38)
+      .attr('text-anchor', 'middle').style('font-size', '14px').text('Рейтинг');
+    const title = svg.append('text').attr('x', width / 2).attr('y', -24)
+      .attr('text-anchor', 'middle').style('font-size', '18px').style('font-weight', 'bold');
+
+    // Стовпчики та числа над ними спершу мають нульову висоту
+    const bars = svg.selectAll('.bar').data(films).enter().append('rect')
+      .attr('class', 'bar').attr('fill', '#257de0').attr('rx', 4)
+      .attr('x', d => x(d.name)).attr('width', x.bandwidth())
+      .attr('y', height).attr('height', 0);
+    const labels = svg.selectAll('.value').data(films).enter().append('text')
+      .attr('class', 'value').attr('text-anchor', 'middle').style('font-size', '15px')
+      .attr('x', d => x(d.name) + x.bandwidth() / 2).attr('y', height - 8)
+      .text('0,0').each(function () { this.current = 0; });
+
+    // Плавний перехід до поточного стану
+    function update() {
+      title.text(`Рейтинг фільмів: ${states[state].title}`);
+      d3.select('#toggle').text(states[state].button);
+
+      const t = selection => selection.transition()
+        .duration(1200).delay((d, i) => i * 120).ease(d3.easeCubicInOut);
+
+      t(bars).attr('y', d => y(d[state])).attr('height', d => height - y(d[state]));
+      t(labels).attr('y', d => y(d[state]) - 8)
+        .tween('text', function (d) {
+          const value = d3.interpolateNumber(this.current, d[state]);
+          return progress => {                       // число змінюється разом зі стовпчиком
+            this.current = value(progress);
+            this.textContent = format(this.current);
+          };
+        });
+    }
+
+    d3.select('#toggle').on('click', () => {
+      state = state === 'start' ? 'end' : 'start';
+      update();
+    });
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 2.1. Інтерактивний scatter plot</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+    .tooltip { position: absolute; padding: 10px 12px; background: rgba(0, 0, 0, 0.85); color: #fff;
+               border-radius: 5px; font-size: 14px; line-height: 1.5; pointer-events: none; opacity: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 2.1. Інтерактивний scatter plot</h1>
+    <div id="scatterplot"></div>
+    <div class="tooltip"></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const data = [
+      { name: 'Олександр', height: 175, weight: 70, gender: 'Чоловік' },
+      { name: 'Марія',     height: 165, weight: 55, gender: 'Жінка' },
+      { name: 'Петро',     height: 180, weight: 85, gender: 'Чоловік' },
+      { name: 'Анна',      height: 160, weight: 50, gender: 'Жінка' },
+      { name: 'Сергій',    height: 185, weight: 90, gender: 'Чоловік' },
+      { name: 'Катерина',  height: 170, weight: 60, gender: 'Жінка' },
+      { name: 'Дмитро',    height: 178, weight: 75, gender: 'Чоловік' },
+      { name: 'Олена',     height: 168, weight: 58, gender: 'Жінка' }
+    ];
+
+    // Розміри
+    const margin = { top: 50, right: 30, bottom: 55, left: 60 };
+    const width = 800 - margin.left - margin.right;
+    const height = 500 - margin.top - margin.bottom;
+
+    const svg = d3.select('#scatterplot')
+      .append('svg')
+      .attr('width', width + margin.left + margin.right)
+      .attr('height', height + margin.top + margin.bottom)
+      .append('g')
+      .attr('transform', `translate(${margin.left},${margin.top})`);
+
+    // Шкали (із запасом, щоб крайні точки не лежали на осях)
+    const xScale = d3.scaleLinear().domain([155, 190]).range([0, width]);
+    const yScale = d3.scaleLinear().domain([45, 95]).range([height, 0]);
+    const colorScale = d3.scaleOrdinal()
+      .domain(['Чоловік', 'Жінка'])
+      .range(['#257de0', '#f47230']);
+
+    // Сітка та осі
+    svg.append('g')
+      .call(d3.axisLeft(yScale).tickSize(-width).tickFormat(''))
+      .call(g => g.select('.domain').remove())
+      .call(g => g.selectAll('line').attr('stroke', '#e5e5e5'));
+    svg.append('g').attr('transform', `translate(0,${height})`).call(d3.axisBottom(xScale))
+      .style('font-size', '13px');
+    svg.append('g').call(d3.axisLeft(yScale)).style('font-size', '13px');
+
+    // Заголовок і підписи осей
+    svg.append('text').attr('x', width / 2).attr('y', -28)
+      .attr('text-anchor', 'middle').style('font-size', '18px').style('font-weight', 'bold')
+      .text('Залежність між зростом і вагою');
+    svg.append('text').attr('x', width / 2).attr('y', height + 42)
+      .attr('text-anchor', 'middle').style('font-size', '14px').text('Зріст (см)');
+    svg.append('text').attr('transform', 'rotate(-90)').attr('x', -height / 2).attr('y', -40)
+      .attr('text-anchor', 'middle').style('font-size', '14px').text('Вага (кг)');
+
+    // Точки з підказкою
+    const tooltip = d3.select('.tooltip');
+
+    svg.selectAll('.dot')
+      .data(data)
+      .enter().append('circle')
+      .attr('class', 'dot')
+      .attr('r', 8)
+      .attr('cx', d => xScale(d.height))
+      .attr('cy', d => yScale(d.weight))
+      .style('fill', d => colorScale(d.gender))
+      .style('cursor', 'pointer')
+      .on('mouseover', function (event, d) {
+        d3.select(this).transition().duration(150).attr('r', 12);
+        tooltip.html(`<b>${d.name}</b><br>Стать: ${d.gender}<br>Зріст: ${d.height} см<br>Вага: ${d.weight} кг`)
+          .transition().duration(200).style('opacity', 1);
+      })
+      .on('mousemove', event => {
+        tooltip.style('left', (event.pageX + 14) + 'px').style('top', (event.pageY - 40) + 'px');
+      })
+      .on('mouseout', function () {
+        d3.select(this).transition().duration(150).attr('r', 8);
+        tooltip.transition().duration(300).style('opacity', 0);
+      });
+
+    // Імена біля точок
+    svg.selectAll('.name')
+      .data(data)
+      .enter().append('text')
+      .attr('class', 'name')
+      .attr('x', d => xScale(d.height) - 13)
+      .attr('y', d => yScale(d.weight) - 9)
+      .attr('text-anchor', 'end')
+      .style('font-size', '13px')
+      .style('fill', '#555')
+      .text(d => d.name);
+
+    // Легенда
+    const legend = svg.selectAll('.legend')
+      .data(colorScale.domain())
+      .enter().append('g')
+      .attr('transform', (d, i) => `translate(${20 + i * 110}, 12)`);
+    legend.append('circle').attr('r', 7).style('fill', colorScale);
+    legend.append('text').attr('x', 14).attr('dy', '0.35em').style('font-size', '14px').text(d => d);
+  </script>
+</body>
+</html>

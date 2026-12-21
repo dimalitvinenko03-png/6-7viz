@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 4.3. Candlestick chart</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.35.0/apexcharts.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 4.3. Candlestick chart</h1>
+    <div id="candlestickChart"></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання: дата, відкриття, максимум, мінімум, закриття
+    const quotes = [
+      ['2023-01-01', 100, 105,  98, 103],
+      ['2023-01-02', 103, 108, 101, 106],
+      ['2023-01-03', 106, 109, 104, 105],
+      ['2023-01-04', 105, 107, 102, 104],
+      ['2023-01-05', 104, 110, 103, 108],
+      ['2023-01-06', 108, 112, 106, 111],
+      ['2023-01-07', 111, 114, 109, 110]
+    ];
+    const formatDate = date => date.split('-').reverse().join('.');   // 2023-01-05 -> 05.01.2023
+
+    const UP = '#16a34a', DOWN = '#dc2626';
+
+    const options = {
+      series: [{
+        name: 'Котирування',
+        data: quotes.map(([date, open, high, low, close]) => ({ x: formatDate(date), y: [open, high, low, close] }))
+      }],
+      chart: { type: 'candlestick', height: 440, fontFamily: 'Arial, sans-serif' },
+      title: { text: 'Динаміка котирувань, 01.01–07.01.2023', align: 'center', style: { fontSize: '18px' } },
+      plotOptions: {
+        candlestick: {
+          colors: { upward: UP, downward: DOWN },     // зростання - зелений, падіння - червоний
+          wick: { useFillColor: true }
+        }
+      },
+      xaxis: { type: 'category', title: { text: 'Дата' }, tooltip: { enabled: false } },
+      yaxis: {
+        min: 96, max: 116, tickAmount: 10,
+        title: { text: 'Ціна' },
+        labels: { formatter: value => value.toFixed(0) }
+      },
+      // Підказка з усіма даними за день; закріплена у вільному куті, щоб не закривати свічки
+      tooltip: {
+        fixed: { enabled: true, position: 'topLeft', offsetX: 70, offsetY: 50 },
+        custom: ({ dataPointIndex: i }) => {
+          const [date, open, high, low, close] = quotes[i];
+          const diff = close - open;
+          return `<div style="padding: 10px 12px; font-size: 14px; line-height: 1.5;">
+            <b>${formatDate(date)}</b><br>
+            Відкриття: ${open}<br>Максимум: ${high}<br>Мінімум: ${low}<br>Закриття: ${close}<br>
+            Зміна: <b style="color: ${diff >= 0 ? UP : DOWN}">${diff >= 0 ? '+' : '−'}${Math.abs(diff)}</b></div>`;
+        }
+      }
+    };
+
+    new ApexCharts(document.querySelector('#candlestickChart'), options).render();
+  </script>
+</body>
+</html>

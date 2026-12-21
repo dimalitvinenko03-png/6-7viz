@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 3.1. 3D Surface Plot</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.18.0/plotly.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 3.1. 3D Surface Plot</h1>
+    <div id="surface3d" style="width: 800px; height: 600px;"></div>
+  </main>
+
+  <script>
+    // Генерація даних: x та y від -5 до 5, по 51 точці (крок 0,2)
+    // непарна кількість потрібна, щоб у сітку потрапила точка мінімуму (0; 0)
+    const size = 51;
+    const x = [], y = [], z = [];
+    for (let i = 0; i < size; i++) {
+      x[i] = -5 + 10 * i / (size - 1);
+      y[i] = -5 + 10 * i / (size - 1);
+    }
+    // рядок матриці z відповідає y, стовпець - x
+    for (let i = 0; i < size; i++) {
+      z[i] = [];
+      for (let j = 0; j < size; j++) {
+        z[i][j] = x[j] * x[j] + y[i] * y[i];
+      }
+    }
+
+    const data = [{
+      type: 'surface',
+      x: x, y: y, z: z,
+      colorscale: 'Viridis',
+      colorbar: { title: 'z', thickness: 18, len: 0.7 },
+      hovertemplate: 'x = %{x:.2f}<br>y = %{y:.2f}<br>z = %{z:.2f}<extra></extra>'
+    }];
+
+    const layout = {
+      title: '3D-поверхня: z = x² + y²',
+      font: { family: 'Arial, sans-serif', size: 13 },
+      margin: { l: 0, r: 0, t: 60, b: 10 },
+      scene: {
+        xaxis: { title: 'X' },
+        yaxis: { title: 'Y' },
+        zaxis: { title: 'Z' },
+        camera: { eye: { x: 1.5, y: 1.5, z: 0.9 } }
+      }
+    };
+
+    // Поверхню можна обертати й масштабувати мишею
+    Plotly.newPlot('surface3d', data, layout, { responsive: true });
+  </script>
+</body>
+</html>

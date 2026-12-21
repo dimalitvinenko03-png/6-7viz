@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 4.2. Radial bar chart</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.35.0/apexcharts.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 4.2. Radial bar chart</h1>
+    <div id="radialChart"></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const departments = ['Продажі', 'Маркетинг', 'IT', 'HR'];
+    const progress = [87, 73, 92, 68];
+    const average = progress.reduce((sum, value) => sum + value, 0) / progress.length;
+
+    const options = {
+      series: progress,
+      labels: departments,
+      chart: { type: 'radialBar', height: 460, fontFamily: 'Arial, sans-serif' },
+      colors: ['#257de0', '#f47230', '#00b894', '#f2a600'],   // свій колір для кожного відділу
+      title: { text: 'Прогрес виконання цілей відділів', align: 'center', style: { fontSize: '18px' } },
+      plotOptions: {
+        radialBar: {
+          startAngle: 0,
+          endAngle: 270,                       // чверть кола лишається для підписів
+          hollow: { size: '32%' },
+          track: { background: '#ececec' },
+          dataLabels: {
+            name: { fontSize: '16px', color: '#444' },
+            value: { fontSize: '24px', formatter: value => `${value} %` },
+            total: { show: true, label: 'Середнє', color: '#444', formatter: () => `${average} %` }
+          }
+        }
+      },
+      stroke: { lineCap: 'round' },
+      // Назва відділу та відсоток навпроти початку кожної дуги
+      legend: {
+        show: true,
+        floating: true,
+        position: 'left',
+        fontSize: '16px',
+        offsetX: 190,
+        offsetY: 32,
+        markers: { width: 12, height: 12 },
+        itemMargin: { vertical: 4 },
+        formatter: (name, opts) => `${name}: ${opts.w.globals.series[opts.seriesIndex]} %`
+      }
+    };
+
+    new ApexCharts(document.querySelector('#radialChart'), options).render();
+  </script>
+</body>
+</html>

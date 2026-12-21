@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 4.1. Area chart з градієнтом</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.35.0/apexcharts.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 4.1. Area chart з градієнтом</h1>
+    <div id="areaChart"></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const quarters = ['Q1 2022', 'Q2 2022', 'Q3 2022', 'Q4 2022', 'Q1 2023', 'Q2 2023', 'Q3 2023', 'Q4 2023'];
+    const profit = [12.5, 15.8, 18.2, 22.1, 16.7, 19.4, 24.6, 28.3];
+    const format = value => value.toFixed(1).replace('.', ',');
+
+    const options = {
+      series: [{ name: 'Прибуток', data: profit }],
+      chart: {
+        type: 'area',
+        height: 420,
+        fontFamily: 'Arial, sans-serif',
+        animations: { enabled: true, easing: 'easeinout', speed: 1000 }   // анімація при завантаженні
+      },
+      colors: ['#257de0'],
+      dataLabels: { enabled: false },
+      stroke: { curve: 'smooth', width: 3 },
+      markers: { size: 5, hover: { size: 8 } },
+      fill: {
+        type: 'gradient',
+        gradient: { type: 'vertical', shadeIntensity: 0, opacityFrom: 0.75, opacityTo: 0.05, stops: [0, 100] }
+      },
+      title: { text: 'Прибуток компанії за кварталами', align: 'center', style: { fontSize: '18px' } },
+      xaxis: { categories: quarters, title: { text: 'Квартал' }, tooltip: { enabled: false } },
+      yaxis: {
+        min: 0, max: 30, tickAmount: 6,
+        title: { text: 'Прибуток, млн грн' },
+        labels: { formatter: value => value.toFixed(0) }
+      },
+      // Підказка: прибуток і зміна відносно попереднього кварталу
+      tooltip: {
+        custom: ({ dataPointIndex: i }) => {
+          const diff = i > 0 ? profit[i] - profit[i - 1] : null;
+          const change = diff === null ? '' :
+            `<br>До попереднього: ${diff > 0 ? '+' : '−'}${format(Math.abs(diff))} млн грн`;
+          return `<div style="padding: 10px 12px; font-size: 14px; line-height: 1.5;">
+            <b>${quarters[i]}</b><br>Прибуток: ${format(profit[i])} млн грн${change}</div>`;
+        }
+      }
+    };
+
+    new ApexCharts(document.querySelector('#areaChart'), options).render();
+  </script>
+</body>
+</html>

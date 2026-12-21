@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Завдання 1.1. Лінійний графік з трендами</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    body { margin: 0; background: #f4f5f7; color: #191919; font-family: Arial, sans-serif; }
+    main { width: 800px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    h1 { margin: 12px 0 16px; font-size: 22px; }
+    a { color: #1b64be; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Усі завдання</a>
+    <h1>Завдання 1.1. Лінійний графік з трендами</h1>
+    <div id="chartContainer" style="height: 420px;"><canvas id="lineChart"></canvas></div>
+  </main>
+
+  <script>
+    // Дані з таблиці завдання
+    const months = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+                    'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+    const sales = [120, 135, 145, 160, 175, 190, 185, 200, 210, 225, 240, 255];
+    const trend = [115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225];
+
+    Chart.defaults.font.family = 'Arial, sans-serif';
+    Chart.defaults.color = '#333';
+
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          { label: 'Фактичні продажі', data: sales, borderColor: '#257de0',
+            backgroundColor: '#257de0', borderWidth: 2.5, pointRadius: 4, tension: 0.1 },
+          // тренд - пунктиром і без точок, щоб лінії різнилися не лише кольором
+          { label: 'Тренд', data: trend, borderColor: '#f47230',
+            backgroundColor: '#f47230', borderWidth: 2.5, borderDash: [7, 5], pointRadius: 0, tension: 0.1 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },  // підказка одразу для обох ліній
+        plugins: {
+          title: { display: true, text: 'Продажі компанії за рік', font: { size: 18 } },
+          legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 45, font: { size: 14 } } },
+          tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y} тис. грн` } }
+        },
+        scales: {
+          x: { title: { display: true, text: 'Місяць' }, grid: { display: false } },
+          y: { beginAtZero: true, title: { display: true, text: 'Продажі, тис. грн' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
